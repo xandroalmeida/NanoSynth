@@ -1,6 +1,6 @@
 # Nano Instruments
 
-Coleção de instrumentos digitais para Arduino Nano, todos baseados na biblioteca [Mozzi](https://sensorium.github.io/Mozzi/). Cada pasta em `instruments/` é um projeto PlatformIO independente, com seu próprio firmware, interface e documentação.
+Coleção de instrumentos digitais para microcontroladores. Cada pasta em `instruments/` é um projeto PlatformIO independente, com seu próprio firmware, interface e documentação.
 
 ## Instrumentos
 
@@ -8,6 +8,7 @@ Coleção de instrumentos digitais para Arduino Nano, todos baseados na bibliote
 |---|---|---|
 | PG Analog | `instruments/pg-analog` | Sintetizador analógico virtual monofônico com dois DCOs, VCF, ADSR, LFO e chorus |
 | Electric Piano | `instruments/electric-piano` | Piano elétrico FM polifônico de 4 vozes com dinâmica, tremolo e chorus |
+| 32 Synth | `instruments/32-synth` | Projeto inicial de sintetizador para ESP32-WROOM-32 |
 
 ## Uso rápido
 
@@ -23,4 +24,4 @@ pip install -r ui/requirements.txt
 python3 ui/electric_piano.py
 ```
 
-Os dois instrumentos usam a mesma saída PWM de 2 pinos do Arduino Nano. Consulte o `README.md` de cada subprojeto antes de montar o circuito.
+Os instrumentos para Arduino Nano usam a saída PWM de 2 pinos do Mozzi. Consulte o `README.md` de cada subprojeto antes de montar o circuito.

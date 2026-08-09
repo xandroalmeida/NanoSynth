@@ -2,7 +2,8 @@
   "folders": [
     { "name": "Coleção", "path": "." },
     { "name": "PG Analog", "path": "instruments/pg-analog" },
-    { "name": "Electric Piano", "path": "instruments/electric-piano" }
+    { "name": "Electric Piano", "path": "instruments/electric-piano" },
+    { "name": "32 Synth", "path": "instruments/32-synth" }
   ],
   "settings": {
     "files.exclude": {
