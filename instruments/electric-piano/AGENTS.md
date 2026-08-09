@@ -6,7 +6,9 @@ Piano elétrico polifônico de quatro vozes para Arduino Nano. O timbre é sinte
 por FM de duas operadoras: senoide portadora e moduladora em razão 2,01, com índice
 de modulação dependente do envelope. Há velocity, decay, release, tremolo e chorus.
 
-Leia primeiro o `AGENTS.md` da raiz. Este arquivo vale para tudo dentro de
+Antes de aplicar estas instruções locais, leia e siga o arquivo
+[`../../AGENTS.md`](../../AGENTS.md), inclusive quando o Codex for aberto
+diretamente nesta pasta. Este arquivo vale para tudo dentro de
 `instruments/electric-piano/`.
 
 ## Arquivos importantes

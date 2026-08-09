@@ -6,8 +6,10 @@ Sintetizador analógico virtual monofônico inspirado no fluxo de um programador
 PG-200. O firmware combina dois DCOs, cross-mod, ruído, VCF StateVariable,
 envelope ADSR, LFO, VCA e chorus. Não é uma emulação exata de um produto comercial.
 
-Leia primeiro o `AGENTS.md` da raiz. Este arquivo acrescenta regras específicas
-para tudo dentro de `instruments/pg-analog/`.
+Antes de aplicar estas instruções locais, leia e siga o arquivo
+[`../../AGENTS.md`](../../AGENTS.md), inclusive quando o Codex for aberto
+diretamente nesta pasta. Este arquivo acrescenta regras específicas para tudo
+dentro de `instruments/pg-analog/`.
 
 ## Arquivos importantes
 
