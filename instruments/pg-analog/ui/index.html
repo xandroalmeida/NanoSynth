@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NanoSynth</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #10111a; color: #f5f6fb; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at top, #27305f, #10111a 55%); }
+    main { width: min(92vw, 680px); padding: 30px; border: 1px solid #515b95; border-radius: 24px; background: #191b2bdb; box-shadow: 0 24px 70px #0009; }
+    h1 { margin: 0; letter-spacing: .08em; } .sub { color: #adb6dc; margin: 8px 0 28px; }
+    button { border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; font-weight: 700; cursor: pointer; color: #111321; background: #9fc4ff; }
+    button.secondary { color: #f5f6fb; background: #343a5e; } button:disabled { opacity: .45; cursor: not-allowed; }
+    .connection { display: flex; gap: 10px; align-items: center; margin-bottom: 28px; } #status { color: #ffcf8c; }
+    .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .control { padding: 16px; background: #24273b; border-radius: 14px; }
+    label { display: flex; justify-content: space-between; gap: 8px; font-weight: 650; } output { color: #9fc4ff; font-variant-numeric: tabular-nums; }
+    input[type=range] { width: 100%; accent-color: #9fc4ff; margin-top: 15px; } .wide { grid-column: 1 / -1; }
+    .keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; } .key { min-width: 52px; background: #eef0fa; color: #151829; }
+    .toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; } .toggle input { accent-color: #9fc4ff; width: 19px; height: 19px; }
+    .hint { color: #aeb5d2; font-size: .9rem; margin: 24px 0 0; line-height: 1.45; } @media (max-width: 520px) { .controls { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NANOSYNTH</h1>
+    <p class="sub">Mozzi · PWM simples em D9 · controle serial</p>
+    <div class="connection">
+      <button id="connect">Conectar Arduino</button>
+      <button id="disconnect" class="secondary" disabled>Desconectar</button>
+      <span id="status">Desconectado</span>
+    </div>
+    <section class="controls">
+      <div class="control wide">
+        <label for="frequency">Frequência <output id="frequencyValue">220 Hz</output></label>
+        <input id="frequency" type="range" min="55" max="1200" value="220">
+        <div class="keys">
+          <button class="key" data-frequency="130">C3</button><button class="key" data-frequency="147">D3</button>
+          <button class="key" data-frequency="165">E3</button><button class="key" data-frequency="196">G3</button>
+          <button class="key" data-frequency="220">A3</button><button class="key" data-frequency="262">C4</button>
+        </div>
+      </div>
+      <div class="control">
+        <label for="volume">Volume <output id="volumeValue">190</output></label>
+        <input id="volume" type="range" min="0" max="255" value="190">
+      </div>
+      <div class="control">
+        <label for="mix">Quinta / mix <output id="mixValue">72</output></label>
+        <input id="mix" type="range" min="0" max="127" value="72">
+      </div>
+      <div class="control">
+        <label for="detune">Detune <output id="detuneValue">0 Hz</output></label>
+        <input id="detune" type="range" min="-24" max="24" value="0">
+      </div>
+      <div class="control">
+        <label class="toggle"><input id="riff" type="checkbox"> Riff automático</label>
+        <div class="keys"><button id="gate" class="key">Tocar</button></div>
+      </div>
+    </section>
+    <p class="hint">Use Chrome ou Edge no computador. Pressione e segure “Tocar” ou uma tecla para tocar a nota. Ao ativar o riff, o gate manual é desativado.</p>
+  </main>
+  <script>
+    let port, writer, isPlaying = false;
+    const $ = (id) => document.getElementById(id);
+    const status = $('status');
+    const send = async (command, value) => { if (writer) await writer.write(new TextEncoder().encode(`${command}:${value}\n`)); };
+    const setStatus = (text) => status.textContent = text;
+    const bindRange = (id, command, suffix = '') => {
+      const input = $(id), output = $(`${id}Value`);
+      const update = () => { output.textContent = `${input.value}${suffix}`; send(command, input.value); };
+      input.addEventListener('input', update);
+    };
+    const setGate = (enabled) => { isPlaying = enabled; $('gate').textContent = enabled ? 'Soltar' : 'Tocar'; send('G', enabled ? 1 : 0); };
+
+    $('connect').addEventListener('click', async () => {
+      if (!('serial' in navigator)) { setStatus('Web Serial não disponível neste navegador.'); return; }
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        writer = port.writable.getWriter();
+        $('connect').disabled = true; $('disconnect').disabled = false; setStatus('Conectado');
+        await Promise.all([send('F', $('frequency').value), send('V', $('volume').value), send('M', $('mix').value), send('D', $('detune').value), send('R', 0), send('G', 0)]);
+      } catch (error) { setStatus(`Falha: ${error.message}`); }
+    });
+    $('disconnect').addEventListener('click', async () => {
+      setGate(false); if (writer) { writer.releaseLock(); writer = null; } if (port) await port.close();
+      port = null; $('connect').disabled = false; $('disconnect').disabled = true; setStatus('Desconectado');
+    });
+    bindRange('frequency', 'F', ' Hz'); bindRange('volume', 'V'); bindRange('mix', 'M'); bindRange('detune', 'D', ' Hz');
+    document.querySelectorAll('[data-frequency]').forEach((button) => button.addEventListener('click', () => {
+      $('frequency').value = button.dataset.frequency; $('frequency').dispatchEvent(new Event('input')); setGate(true);
+    }));
+    $('gate').addEventListener('pointerdown', () => { $('riff').checked = false; send('R', 0); setGate(true); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((event) => $('gate').addEventListener(event, () => setGate(false)));
+    $('riff').addEventListener('change', (event) => { setGate(false); send('R', event.target.checked ? 1 : 0); });
+  </script>
+</body>
+</html>

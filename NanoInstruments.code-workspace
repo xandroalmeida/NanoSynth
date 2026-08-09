@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "name": "Coleção", "path": "." },
+    { "name": "PG Analog", "path": "instruments/pg-analog" },
+    { "name": "Electric Piano", "path": "instruments/electric-piano" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/.pio": true,
+      "**/__pycache__": true
+    }
+  }
+}
